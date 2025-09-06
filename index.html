@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPTV Manager Pro - Gestão Financeira</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"></script>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <i class="fas fa-tv"></i>
+                <h1>IPTV Manager Pro</h1>
+                <p>Sistema de Gestão Financeira para IPTV</p>
+            </div>
+            <div class="login-content">
+                <h2>Faça login para continuar</h2>
+                <button id="google-login-btn" class="btn btn--primary google-login-btn">
+                    <i class="fab fa-google"></i>
+                    Entrar com Google
+                </button>
+                <p class="login-info">
+                    <i class="fas fa-shield-alt"></i>
+                    Seus dados são protegidos e sincronizados entre dispositivos
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="main-app hidden">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="company-logo">
+                    <img id="company-logo" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iOCIgZmlsbD0iIzIxODBEMiIvPgo8cGF0aCBkPSJNMTIgMTZIMjhWMjRIMTJWMTZaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTQgMTJIMjZWMTRIMTRWMTJaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTQgMjZIMjZWMjhIMTRWMjZaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K" alt="Logo">
+                    <div class="company-info">
+                        <h3 id="company-name">IPTV Manager</h3>
+                        <span id="user-email"></span>
+                    </div>
+                </div>
+                <button class="sidebar-toggle" id="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" data-page="dashboard" class="active"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                <li><a href="#" data-page="clientes"><i class="fas fa-users"></i><span>Clientes</span></a></li>
+                <li><a href="#" data-page="previsoes"><i class="fas fa-chart-line"></i><span>Previsões</span></a></li>
+                <li><a href="#" data-page="assinaturas"><i class="fas fa-credit-card"></i><span>Assinaturas</span></a></li>
+                <li><a href="#" data-page="relatorios"><i class="fas fa-file-alt"></i><span>Relatórios</span></a></li>
+                <li><a href="#" data-page="configuracoes"><i class="fas fa-cog"></i><span>Configurações</span></a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="btn btn--outline btn--sm">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sair</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page active">
+                <div class="page-header">
+                    <h1>Dashboard - Visão Geral</h1>
+                    <p>Acompanhe seu negócio IPTV em tempo real</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-info">
+                            <h3 id="total-clientes">1,247</h3>
+                            <p>Clientes Ativos</p>
+                            <span class="stat-change positive">+5.2% este mês</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                        <div class="stat-info">
+                            <h3 id="receita-mensal">R$ 45.750,80</h3>
+                            <p>Receita Mensal</p>
+                            <span class="stat-change positive">+12.8% este mês</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div class="stat-info">
+                            <h3 id="vencimentos-proximos">89</h3>
+                            <p>Vencimentos Próximos</p>
+                            <span class="stat-change negative">Próximos 7 dias</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-percent"></i></div>
+                        <div class="stat-info">
+                            <h3 id="taxa-inadimplencia">8.5%</h3>
+                            <p>Taxa de Inadimplência</p>
+                            <span class="stat-change negative">+0.5% este mês</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Receita por Tipo de Cliente</h3>
+                        <div style="position: relative; height: 300px;">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Crescimento Mensal</h3>
+                        <div style="position: relative; height: 300px;">
+                            <canvas id="growthChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h3>Ações Rápidas</h3>
+                    <div class="action-buttons">
+                        <button class="action-btn" data-page="clientes">
+                            <i class="fas fa-user-plus"></i>
+                            Adicionar Cliente
+                        </button>
+                        <button class="action-btn" data-page="assinaturas">
+                            <i class="fas fa-credit-card"></i>
+                            Nova Assinatura
+                        </button>
+                        <button class="action-btn" data-page="relatorios">
+                            <i class="fas fa-download"></i>
+                            Exportar Dados
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clientes Page -->
+            <div id="clientes-page" class="page">
+                <div class="page-header">
+                    <h1>Gestão de Clientes</h1>
+                    <button class="btn btn--primary" id="add-cliente-btn">
+                        <i class="fas fa-plus"></i> Adicionar Cliente
+                    </button>
+                </div>
+
+                <!-- Client Type Filter -->
+                <div class="filter-tabs">
+                    <button class="tab-btn active" data-filter="todos">Todos (1,247)</button>
+                    <button class="tab-btn" data-filter="finais">Clientes Finais (956)</button>
+                    <button class="tab-btn" data-filter="revendedores">Revendedores (291)</button>
+                    <button class="tab-btn" data-filter="vencidos">Vencidos (67)</button>
+                </div>
+
+                <!-- Clients Table -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>WhatsApp</th>
+                                <th>Tipo</th>
+                                <th>Plano</th>
+                                <th>Vencimento</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientes-table-body">
+                            <tr>
+                                <td>João Silva</td>
+                                <td>+55 11 99999-9999</td>
+                                <td><span class="badge badge--info">Cliente Final</span></td>
+                                <td>Premium</td>
+                                <td>15/12/2024</td>
+                                <td><span class="status status--success">Ativo</span></td>
+                                <td>
+                                    <button class="btn-icon" title="Editar"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon" title="WhatsApp"><i class="fab fa-whatsapp"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Maria Santos</td>
+                                <td>+55 21 88888-8888</td>
+                                <td><span class="badge badge--warning">Revendedor</span></td>
+                                <td>Família</td>
+                                <td>08/12/2024</td>
+                                <td><span class="status status--error">Vencido</span></td>
+                                <td>
+                                    <button class="btn-icon" title="Editar"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon" title="WhatsApp"><i class="fab fa-whatsapp"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Previsões Page -->
+            <div id="previsoes-page" class="page">
+                <div class="page-header">
+                    <h1>Previsões de Receita</h1>
+                    <p>Gerencie suas projeções financeiras por período</p>
+                </div>
+
+                <!-- Forecast Cards -->
+                <div class="forecast-grid">
+                    <div class="forecast-card">
+                        <h4>Dias 1-5</h4>
+                        <div class="forecast-values">
+                            <input type="number" class="form-control" id="forecast-1-5" placeholder="R$ 0,00" value="8500">
+                            <div class="forecast-status">
+                                <span>Realizado: R$ 7.250,00</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 85%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="forecast-card">
+                        <h4>Dias 6-10</h4>
+                        <div class="forecast-values">
+                            <input type="number" class="form-control" id="forecast-6-10" placeholder="R$ 0,00" value="9200">
+                            <div class="forecast-status">
+                                <span>Realizado: R$ 9.580,00</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 104%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="forecast-card">
+                        <h4>Dias 11-15</h4>
+                        <div class="forecast-values">
+                            <input type="number" class="form-control" id="forecast-11-15" placeholder="R$ 0,00" value="10500">
+                            <div class="forecast-status">
+                                <span>Previsto: R$ 10.500,00</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="forecast-card">
+                        <h4>Dias 16-20</h4>
+                        <div class="forecast-values">
+                            <input type="number" class="form-control" id="forecast-16-20" placeholder="R$ 0,00" value="9800">
+                            <div class="forecast-status">
+                                <span>Previsto: R$ 9.800,00</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="forecast-card">
+                        <h4>Dias 21-31</h4>
+                        <div class="forecast-values">
+                            <input type="number" class="form-control" id="forecast-21-31" placeholder="R$ 0,00" value="12200">
+                            <div class="forecast-status">
+                                <span>Previsto: R$ 12.200,00</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary -->
+                <div class="forecast-summary">
+                    <div class="summary-card">
+                        <h3>Resumo Mensal</h3>
+                        <div class="summary-row">
+                            <span>Total Previsto:</span>
+                            <strong id="total-previsto">R$ 50.200,00</strong>
+                        </div>
+                        <div class="summary-row">
+                            <span>Total Realizado:</span>
+                            <strong id="total-realizado">R$ 16.830,00</strong>
+                        </div>
+                        <div class="summary-row">
+                            <span>Diferença:</span>
+                            <strong id="diferenca" class="negative">-R$ 33.370,00</strong>
+                        </div>
+                        <div class="summary-row">
+                            <span>% Realizado:</span>
+                            <strong id="percentual-realizado">33.5%</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assinaturas Page -->
+            <div id="assinaturas-page" class="page">
+                <div class="page-header">
+                    <h1>Gestão de Assinaturas</h1>
+                    <button class="btn btn--primary" id="add-assinatura-btn">
+                        <i class="fas fa-plus"></i> Nova Assinatura
+                    </button>
+                </div>
+
+                <!-- Subscription Stats -->
+                <div class="subscription-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-calendar-check"></i>
+                        <div>
+                            <strong>1,158</strong>
+                            <span>Assinaturas Ativas</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <div>
+                            <strong>89</strong>
+                            <span>Vencendo em 7 dias</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-times-circle"></i>
+                        <div>
+                            <strong>67</strong>
+                            <span>Vencidas</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-dollar-sign"></i>
+                        <div>
+                            <strong>R$ 42.580</strong>
+                            <span>Receita Recorrente</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plan Performance -->
+                <div class="plan-performance">
+                    <h3>Performance por Plano</h3>
+                    <div class="plan-cards">
+                        <div class="plan-card">
+                            <h4>Básico</h4>
+                            <div class="plan-stats">
+                                <div class="stat">
+                                    <span>Assinantes:</span>
+                                    <strong>412</strong>
+                                </div>
+                                <div class="stat">
+                                    <span>Receita:</span>
+                                    <strong>R$ 10.299,88</strong>
+                                </div>
+                                <div class="stat">
+                                    <span>Taxa Renovação:</span>
+                                    <strong>89%</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="plan-card">
+                            <h4>Premium</h4>
+                            <div class="plan-stats">
+                                <div class="stat">
+                                    <span>Assinantes:</span>
+                                    <strong>543</strong>
+                                </div>
+                                <div class="stat">
+                                    <span>Receita:</span>
+                                    <strong>R$ 21.719,57</strong>
+                                </div>
+                                <div class="stat">
+                                    <span>Taxa Renovação:</span>
+                                    <strong>92%</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="plan-card">
+                            <h4>Família</h4>
+                            <div class="plan-stats">
+                                <div class="stat">
+                                    <span>Assinantes:</span>
+                                    <strong>203</strong>
+                                </div>
+                                <div class="stat">
+                                    <span>Receita:</span>
+                                    <strong>R$ 10.149,97</strong>
+                                </div>
+                                <div class="stat">
+                                    <span>Taxa Renovação:</span>
+                                    <strong>95%</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Relatórios Page -->
+            <div id="relatorios-page" class="page">
+                <div class="page-header">
+                    <h1>Relatórios e Análises</h1>
+                    <button class="btn btn--primary" id="export-btn">
+                        <i class="fas fa-download"></i> Exportar Dados
+                    </button>
+                </div>
+
+                <!-- Report Cards -->
+                <div class="report-grid">
+                    <div class="report-card">
+                        <h3>Análise de Retenção</h3>
+                        <div class="report-chart" style="position: relative; height: 250px;">
+                            <canvas id="retentionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="report-card">
+                        <h3>Comparativo: Final vs Revendedor</h3>
+                        <div class="comparison-stats">
+                            <div class="comparison-item">
+                                <span>Clientes Finais</span>
+                                <div class="comparison-bar">
+                                    <div class="bar-fill" style="width: 77%"></div>
+                                    <strong>956 (77%)</strong>
+                                </div>
+                            </div>
+                            <div class="comparison-item">
+                                <span>Revendedores</span>
+                                <div class="comparison-bar">
+                                    <div class="bar-fill" style="width: 23%"></div>
+                                    <strong>291 (23%)</strong>
+                                </div>
+                            </div>
+                            <div class="comparison-item">
+                                <span>Receita Final</span>
+                                <div class="comparison-bar">
+                                    <div class="bar-fill" style="width: 65%"></div>
+                                    <strong>R$ 29.737,52 (65%)</strong>
+                                </div>
+                            </div>
+                            <div class="comparison-item">
+                                <span>Receita Revendedor</span>
+                                <div class="comparison-bar">
+                                    <div class="bar-fill" style="width: 35%"></div>
+                                    <strong>R$ 16.013,28 (35%)</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configurações Page -->
+            <div id="configuracoes-page" class="page">
+                <div class="page-header">
+                    <h1>Configurações</h1>
+                    <p>Personalize sua experiência</p>
+                </div>
+
+                <div class="settings-grid">
+                    <!-- Company Branding -->
+                    <div class="settings-section">
+                        <h3>Identidade Visual</h3>
+                        <div class="form-group">
+                            <label class="form-label">Logo da Empresa</label>
+                            <div class="logo-upload">
+                                <input type="file" id="logo-upload" accept="image/*" class="hidden">
+                                <button class="btn btn--outline" onclick="document.getElementById('logo-upload').click()">
+                                    <i class="fas fa-upload"></i> Escolher Logo
+                                </button>
+                                <div class="logo-preview">
+                                    <img id="logo-preview" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iOCIgZmlsbD0iIzIxODBEMiIvPgo8cGF0aCBkPSJNMTIgMTZIMjhWMjRIMTJWMTZaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTQgMTJIMjZWMTRIMTRWMTJaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTQgMjZIMjZWMjhIMTRWMjZaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K" alt="Logo Preview">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Nome da Empresa</label>
+                            <input type="text" id="company-name-input" class="form-control" value="IPTV Manager" placeholder="Digite o nome da empresa">
+                        </div>
+                    </div>
+
+                    <!-- Color Customization -->
+                    <div class="settings-section">
+                        <h3>Cores do Sistema</h3>
+                        <div class="color-settings">
+                            <div class="color-input-group">
+                                <label class="form-label">Cor Primária</label>
+                                <div class="color-input">
+                                    <input type="color" id="primary-color" value="#218BD2" class="color-picker">
+                                    <span class="color-value">#218BD2</span>
+                                </div>
+                            </div>
+                            <div class="color-input-group">
+                                <label class="form-label">Cor Secundária</label>
+                                <div class="color-input">
+                                    <input type="color" id="secondary-color" value="#5E5240" class="color-picker">
+                                    <span class="color-value">#5E5240</span>
+                                </div>
+                            </div>
+                            <div class="color-input-group">
+                                <label class="form-label">Cor de Destaque</label>
+                                <div class="color-input">
+                                    <input type="color" id="accent-color" value="#32808D" class="color-picker">
+                                    <span class="color-value">#32808D</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn--primary" id="apply-colors-btn">
+                            <i class="fas fa-palette"></i> Aplicar Cores
+                        </button>
+                        <button class="btn btn--outline" id="reset-colors-btn">
+                            <i class="fas fa-undo"></i> Restaurar Padrão
+                        </button>
+                    </div>
+
+                    <!-- User Info -->
+                    <div class="settings-section">
+                        <h3>Informações da Conta</h3>
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                <img id="user-avatar" src="" alt="Avatar">
+                            </div>
+                            <div class="user-details">
+                                <h4 id="user-name-display"></h4>
+                                <p id="user-email-display"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Client Modal -->
+    <div id="add-cliente-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Adicionar Novo Cliente</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="cliente-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Nome Completo</label>
+                            <input type="text" id="cliente-nome" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">WhatsApp</label>
+                            <input type="tel" id="cliente-whatsapp" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Tipo</label>
+                            <select id="cliente-tipo" class="form-control" required>
+                                <option value="">Selecione...</option>
+                                <option value="Cliente Final">Cliente Final</option>
+                                <option value="Revendedor">Revendedor</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Plano IPTV</label>
+                            <select id="cliente-plano" class="form-control" required>
+                                <option value="">Selecione...</option>
+                                <option value="Básico">Básico - R$ 24,99</option>
+                                <option value="Premium">Premium - R$ 39,99</option>
+                                <option value="Família">Família - R$ 49,99</option>
+                                <option value="Anual Básico">Anual Básico - R$ 249,99</option>
+                                <option value="Anual Premium">Anual Premium - R$ 399,99</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Data de Vencimento</label>
+                        <input type="date" id="cliente-vencimento" class="form-control" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--outline" id="cancel-cliente">Cancelar</button>
+                <button class="btn btn--primary" id="save-cliente">Salvar Cliente</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
